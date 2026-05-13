@@ -1,0 +1,625 @@
+<h2 class="sr-only">Interactive demonstration linking the unit circle to the graphs of sine, cosine, and tangent, with shared horizontal baseline, matching unit scales, and the angle slider aligned to the graph's theta axis. Tangent shown in all four quadrants.</h2>
+
+<style>
+  .uctg-wrap { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem 0; }
+  .uctg-svg-wrap { width: 100%; }
+  .uctg-svg-wrap svg { width: 100%; height: auto; display: block; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; font-family: var(--font-serif); }
+  .frac .num { border-bottom: 1px solid currentColor; padding: 0 5px; }
+  .frac .den { padding: 2px 5px 0; }
+  .sign { font-family: var(--font-serif); margin-right: 3px; vertical-align: middle; }
+  .whole { font-family: var(--font-serif); vertical-align: middle; }
+  .fn-tab {
+    font-size: 13px; padding: 6px 14px; font-family: var(--font-serif);
+    background: transparent; border: 0.5px solid #B4B2A9; border-radius: var(--border-radius-md);
+    cursor: pointer; color: #2C2C2A;
+  }
+  .fn-tab.active { background: #2C2C2A; color: white; border-color: #2C2C2A; }
+  .slider-row { width: 100%; position: relative; }
+  .slider-rail { position: relative; }
+  .slider-rail input[type="range"] { width: 100%; margin: 0; display: block; }
+</style>
+
+<div class="uctg-wrap">
+
+  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px;">
+    <span style="font-size: 12px; color: var(--color-text-secondary); margin-right: 4px;">Function:</span>
+    <button class="fn-tab active" data-fn="sin">sin θ</button>
+    <button class="fn-tab" data-fn="cos">cos θ</button>
+    <button class="fn-tab" data-fn="tan">tan θ</button>
+  </div>
+
+  <div class="uctg-svg-wrap">
+    <svg id="combined" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>Unit circle and trig graph aligned</title>
+      <desc>The unit circle on the left and the graph on the right share a common horizontal baseline.</desc>
+
+      <g id="circleGroup">
+        <line x1="40" y1="220" x2="220" y2="220" stroke="#888780" stroke-width="1"/>
+        <line x1="130" y1="40" x2="130" y2="400" stroke="#888780" stroke-width="1"/>
+        <polygon points="220,220 214,217 214,223" fill="#888780"/>
+        <polygon points="130,40 127,46 133,46" fill="#888780"/>
+        <text x="216" y="236" font-size="11" fill="#5F5E5A" font-style="italic">x</text>
+        <text x="138" y="46" font-size="11" fill="#5F5E5A" font-style="italic">y</text>
+
+        <line x1="210" y1="217" x2="210" y2="223" stroke="#888780" stroke-width="1"/>
+        <line x1="50"  y1="217" x2="50"  y2="223" stroke="#888780" stroke-width="1"/>
+        <line x1="127" y1="140" x2="133" y2="140" stroke="#888780" stroke-width="1"/>
+        <line x1="127" y1="300" x2="133" y2="300" stroke="#888780" stroke-width="1"/>
+        <text x="206" y="236" font-size="10" fill="#5F5E5A">1</text>
+        <text x="40"  y="236" font-size="10" fill="#5F5E5A">−1</text>
+        <text x="136" y="144" font-size="10" fill="#5F5E5A">1</text>
+        <text x="136" y="314" font-size="10" fill="#5F5E5A">−1</text>
+
+        <circle cx="130" cy="220" r="80" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+
+        <path id="angleArc" d="" fill="#7F77DD" fill-opacity="0.22" stroke="#534AB7" stroke-width="1"/>
+
+        <line id="cosSeg" x1="130" y1="220" x2="210" y2="220" stroke="#0F6E56" stroke-width="2.5" opacity="0.25"/>
+        <line id="sinSeg" x1="210" y1="220" x2="210" y2="220" stroke="#993C1D" stroke-width="2.5" opacity="0.25"/>
+
+        <!-- Tangent line at x = 1 -->
+        <line id="tanLine" x1="210" y1="40" x2="210" y2="400" stroke="#0F6E56" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+        <!-- Extended diameter line through P and origin (so the line hits x = 1 in all quadrants) -->
+        <line id="tanRay"  x1="130" y1="220" x2="210" y2="220" stroke="#534AB7" stroke-width="1.5" opacity="0" stroke-dasharray="2 3"/>
+        <!-- Tangent segment from (1, 0) up/down to (1, tan θ) -->
+        <line id="tanSeg"  x1="210" y1="220" x2="210" y2="220" stroke="#0F6E56" stroke-width="2.5" opacity="0"/>
+        <!-- Marker dot where the line hits the tangent line at x = 1 -->
+        <circle id="tanDot" cx="210" cy="220" r="3.5" fill="#0F6E56" opacity="0"/>
+
+        <line id="radius" x1="130" y1="220" x2="210" y2="220" stroke="#2C2C2A" stroke-width="1.5"/>
+
+        <circle id="point" cx="210" cy="220" r="5" fill="#534AB7"/>
+        <text id="pLabel" x="217" y="216" font-size="12" font-weight="500" fill="#2C2C2A">P</text>
+      </g>
+
+      <g id="graphGroup">
+        <g id="graphAxes"></g>
+        <path id="ghostCurve" d="" fill="none" stroke="#D3D1C7" stroke-width="1" opacity="0.7"/>
+        <path id="graphCurve" d="" fill="none" stroke="#993C1D" stroke-width="2"/>
+
+        <line id="unrollLine" x1="0" y1="0" x2="0" y2="0" stroke="#888780" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+        <line id="thetaLine" x1="0" y1="0" x2="0" y2="0" stroke="#534AB7" stroke-width="1" stroke-dasharray="2 3" opacity="0.4"/>
+
+        <circle id="graphPoint" cx="405" cy="220" r="5" fill="#993C1D"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="slider-row">
+    <div id="sliderTrack" class="slider-rail">
+      <input type="range" id="thetaSlider" min="-48" max="48" value="-48" step="1"/>
+    </div>
+    <div id="sliderTickRow" style="position: relative; height: 14px; margin-top: 2px; font-size: 10px; color: var(--color-text-tertiary);"></div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px;">
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 15px;">
+      <span style="font-size: 13px; color: var(--color-text-secondary);">Angle</span>
+      <span style="font-family: var(--font-serif); font-style: italic;">θ</span>
+      <span style="font-family: var(--font-serif);">=</span>
+      <span id="angleLabel" style="font-size: 17px; display: inline-flex; align-items: center;">0</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+      <span style="font-family: var(--font-serif);" id="fnNameDisplay">sin</span>
+      <span style="font-family: var(--font-serif);">θ =</span>
+      <span id="valueLabel" style="font-weight: 500; display: inline-flex; align-items: center;">0</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px;">
+    <button data-step="-48" style="font-size: 12px; padding: 4px 8px;">reset (−2π)</button>
+    <button data-step="0" style="font-size: 12px; padding: 4px 8px;">0</button>
+    <button data-step="6" style="font-size: 12px; padding: 4px 8px;">π/4</button>
+    <button data-step="8" style="font-size: 12px; padding: 4px 8px;">π/3</button>
+    <button data-step="12" style="font-size: 12px; padding: 4px 8px;">π/2</button>
+    <button data-step="24" style="font-size: 12px; padding: 4px 8px;">π</button>
+    <button data-step="36" style="font-size: 12px; padding: 4px 8px;">3π/2</button>
+    <button data-step="48" style="font-size: 12px; padding: 4px 8px;">2π</button>
+  </div>
+
+  <label style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer; margin-top: 4px;">
+    <input type="checkbox" id="ghostToggle" checked style="margin: 0; width: auto;"/>
+    Show faint full curve as a guide
+  </label>
+</div>
+
+<script>
+(function(){
+  const slider = document.getElementById('thetaSlider');
+  const angleLabel = document.getElementById('angleLabel');
+  const valueLabel = document.getElementById('valueLabel');
+  const fnNameDisplay = document.getElementById('fnNameDisplay');
+  const ghostToggle = document.getElementById('ghostToggle');
+
+  const point = document.getElementById('point');
+  const radius = document.getElementById('radius');
+  const angleArc = document.getElementById('angleArc');
+  const cosSeg = document.getElementById('cosSeg');
+  const sinSeg = document.getElementById('sinSeg');
+  const tanLine = document.getElementById('tanLine');
+  const tanRay = document.getElementById('tanRay');
+  const tanSeg = document.getElementById('tanSeg');
+  const tanDot = document.getElementById('tanDot');
+  const pLabel = document.getElementById('pLabel');
+
+  const graphAxesEl = document.getElementById('graphAxes');
+  const graphCurve = document.getElementById('graphCurve');
+  const ghostCurve = document.getElementById('ghostCurve');
+  const graphPoint = document.getElementById('graphPoint');
+  const unrollLine = document.getElementById('unrollLine');
+  const thetaLine = document.getElementById('thetaLine');
+
+  const sliderTrack = document.getElementById('sliderTrack');
+  const sliderTickRow = document.getElementById('sliderTickRow');
+  const combinedSvg = document.getElementById('combined');
+
+  const CX = 130, CY = 220, R = 80;
+  const SVG_VB_W = 800;
+
+  const GX0 = 240, GX1 = 770;
+  const GW = GX1 - GX0;
+  const SX = GW / (4 * Math.PI);
+  const GYC = CY;
+  const SY_SC = R;
+  const SY_TAN = 30;
+
+  // Vertical clip range on the circle's tangent line at x = 1
+  const TAN_LINE_TOP = 45;
+  const TAN_LINE_BOT = 395;
+
+  let currentFn = 'sin';
+
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b];} return a||1; }
+
+  function fractionHTML(num, den, opts){
+    opts = opts || {};
+    const numIsSurd = !!opts.numSurd;
+    const sign = num < 0 ? '−' : '';
+    const a = Math.abs(num);
+    if (den === 1){
+      if (numIsSurd){
+        const body = (a === 1) ? '√' + opts.surdN : a + '√' + opts.surdN;
+        return '<span class="whole">' + sign + body + '</span>';
+      }
+      if (a === 0) return '<span class="whole">0</span>';
+      const body = (opts.appendPi) ? ((a === 1) ? 'π' : a + 'π') : a;
+      return '<span class="whole">' + sign + body + '</span>';
+    }
+    let numText;
+    if (numIsSurd){
+      numText = (a === 1) ? ('√' + opts.surdN) : (a + '√' + opts.surdN);
+    } else if (opts.appendPi){
+      numText = (a === 1) ? 'π' : (a + 'π');
+    } else {
+      numText = a;
+    }
+    return '<span class="sign">' + sign + '</span>'
+         + '<span class="frac"><span class="num">' + numText + '</span>'
+         + '<span class="den">' + den + '</span></span>';
+  }
+
+  function angleHTML(step){
+    if (step === 0) return '<span class="whole">0</span>';
+    let num = step, den = 24;
+    const g = gcd(num, den);
+    num = num/g; den = den/g;
+    return fractionHTML(num, den, { appendPi: true });
+  }
+
+  function exactValue(step, which){
+    if (step % 2 !== 0){
+      const theta = step * Math.PI / 24;
+      let v;
+      if (which === 'sin') v = Math.sin(theta);
+      else if (which === 'cos') v = Math.cos(theta);
+      else v = Math.tan(theta);
+      const r = Math.abs(v) < 1e-10 ? 0 : v;
+      if (which === 'tan' && Math.abs(v) > 50){
+        return '<span class="whole" style="color:#993C1D;">undefined</span>';
+      }
+      return '<span class="whole">' + r.toFixed(3) + '</span>';
+    }
+    const s12 = ((step/2) % 24 + 24) % 24;
+
+    const one    = '<span class="whole">1</span>';
+    const negOne = '<span class="whole">−1</span>';
+    const zero   = '<span class="whole">0</span>';
+    const halfP  = fractionHTML(1, 2);
+    const halfN  = fractionHTML(-1, 2);
+    const r2P = fractionHTML(1, 2, { numSurd:true, surdN:2 });
+    const r2N = fractionHTML(-1, 2, { numSurd:true, surdN:2 });
+    const r3P = fractionHTML(1, 2, { numSurd:true, surdN:3 });
+    const r3N = fractionHTML(-1, 2, { numSurd:true, surdN:3 });
+    const undef = '<span class="whole" style="color:#993C1D;">undefined</span>';
+
+    const trig = {};
+    trig[0]=[one,zero]; trig[2]=[r3P,halfP]; trig[3]=[r2P,r2P]; trig[4]=[halfP,r3P];
+    trig[6]=[zero,one]; trig[8]=[halfN,r3P]; trig[9]=[r2N,r2P]; trig[10]=[r3N,halfP];
+    trig[12]=[negOne,zero]; trig[14]=[r3N,halfN]; trig[15]=[r2N,r2N]; trig[16]=[halfN,r3N];
+    trig[18]=[zero,negOne]; trig[20]=[halfP,r3N]; trig[21]=[r2P,r2N]; trig[22]=[r3P,halfN];
+
+    if (trig[s12]){
+      if (which === 'cos') return trig[s12][0];
+      if (which === 'sin') return trig[s12][1];
+      const tanTable = {};
+      tanTable[0]=zero; tanTable[2]=fractionHTML(1,3,{numSurd:true,surdN:3}); tanTable[3]=one;
+      tanTable[4]='<span class="whole">√3</span>'; tanTable[6]=undef;
+      tanTable[8]='<span class="whole">−√3</span>'; tanTable[9]=negOne;
+      tanTable[10]=fractionHTML(-1,3,{numSurd:true,surdN:3}); tanTable[12]=zero;
+      tanTable[14]=fractionHTML(1,3,{numSurd:true,surdN:3}); tanTable[15]=one;
+      tanTable[16]='<span class="whole">√3</span>'; tanTable[18]=undef;
+      tanTable[20]='<span class="whole">−√3</span>'; tanTable[21]=negOne;
+      tanTable[22]=fractionHTML(-1,3,{numSurd:true,surdN:3});
+      if (tanTable[s12] !== undefined) return tanTable[s12];
+    }
+    const theta = step * Math.PI / 24;
+    let v;
+    if (which === 'sin') v = Math.sin(theta);
+    else if (which === 'cos') v = Math.cos(theta);
+    else v = Math.tan(theta);
+    const r = Math.abs(v) < 1e-10 ? 0 : v;
+    if (which === 'tan' && Math.abs(v) > 50) return undef;
+    return '<span class="whole">' + r.toFixed(3) + '</span>';
+  }
+
+  function arcPath(rad, ang){
+    if (Math.abs(ang) < 1e-6) return '';
+    const ex = CX + rad * Math.cos(ang);
+    const ey = CY - rad * Math.sin(ang);
+    const large = Math.abs(ang) > Math.PI ? 1 : 0;
+    const sweep = ang >= 0 ? 0 : 1;
+    return `M ${CX} ${CY} L ${CX + rad} ${CY} A ${rad} ${rad} 0 ${large} ${sweep} ${ex} ${ey} Z`;
+  }
+
+  function buildAxes(fn){
+    const isTan = (fn === 'tan');
+    const SY = isTan ? SY_TAN : SY_SC;
+
+    let plotTop, plotBot;
+    if (isTan){ plotTop = GYC - 5.5 * SY; plotBot = GYC + 5.5 * SY; }
+    else { plotTop = GYC - SY * 1.3; plotBot = GYC + SY * 1.3; }
+
+    let h = '';
+    h += `<line x1="${GX0}" y1="${GYC}" x2="${GX1}" y2="${GYC}" stroke="#888780" stroke-width="1"/>`;
+    h += `<polygon points="${GX1},${GYC} ${GX1-6},${GYC-3} ${GX1-6},${GYC+3}" fill="#888780"/>`;
+    h += `<text x="${GX1+6}" y="${GYC+4}" font-size="11" fill="#5F5E5A" font-style="italic">θ</text>`;
+
+    const xZero = GX0 + 2 * Math.PI * SX;
+    h += `<line x1="${xZero}" y1="${plotTop - 5}" x2="${xZero}" y2="${plotBot + 5}" stroke="#888780" stroke-width="1"/>`;
+    h += `<polygon points="${xZero},${plotTop - 5} ${xZero-3},${plotTop + 1} ${xZero+3},${plotTop + 1}" fill="#888780"/>`;
+    h += `<text x="${xZero + 6}" y="${plotTop + 2}" font-size="11" fill="#5F5E5A" font-style="italic">y</text>`;
+
+    const xLabels = [
+      { x: -2*Math.PI, t: '−2π' }, { x: -1.5*Math.PI, t: '−3π/2' },
+      { x: -Math.PI, t: '−π' }, { x: -Math.PI/2, t: '−π/2' },
+      { x: Math.PI/2, t: 'π/2' }, { x: Math.PI, t: 'π' },
+      { x: 1.5*Math.PI, t: '3π/2' }, { x: 2*Math.PI, t: '2π' }
+    ];
+    for (const lbl of xLabels){
+      const px = xZero + lbl.x * SX;
+      h += `<line x1="${px}" y1="${GYC - 3}" x2="${px}" y2="${GYC + 3}" stroke="#888780" stroke-width="1"/>`;
+      h += `<text x="${px}" y="${GYC + 16}" font-size="10" fill="#5F5E5A" text-anchor="middle">${lbl.t}</text>`;
+    }
+
+    if (isTan){
+      for (const yv of [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]){
+        const py = GYC - yv * SY;
+        h += `<line x1="${xZero-3}" y1="${py}" x2="${xZero+3}" y2="${py}" stroke="#888780" stroke-width="1"/>`;
+        h += `<text x="${xZero - 6}" y="${py + 3}" font-size="10" fill="#5F5E5A" text-anchor="end">${yv}</text>`;
+      }
+    } else {
+      for (const yv of [-1, 1]){
+        const py = GYC - yv * SY;
+        h += `<line x1="${xZero-3}" y1="${py}" x2="${xZero+3}" y2="${py}" stroke="#888780" stroke-width="1"/>`;
+        h += `<text x="${xZero - 6}" y="${py + 3}" font-size="10" fill="#5F5E5A" text-anchor="end">${yv}</text>`;
+      }
+    }
+
+    if (isTan){
+      for (let k = -2; k <= 2; k++){
+        const ax = Math.PI/2 + k * Math.PI;
+        const px = xZero + ax * SX;
+        if (px >= GX0 && px <= GX1){
+          h += `<line x1="${px}" y1="${plotTop}" x2="${px}" y2="${plotBot}" stroke="#D85A30" stroke-width="0.75" stroke-dasharray="3 3" opacity="0.5"/>`;
+        }
+      }
+    }
+
+    graphAxesEl.innerHTML = h;
+  }
+
+  function buildPath(fn, thetaStart, thetaEnd, samplesPerRadian){
+    const SY = (fn === 'tan') ? SY_TAN : SY_SC;
+    const xZero = GX0 + 2 * Math.PI * SX;
+    const total = Math.max(2, Math.ceil((thetaEnd - thetaStart) * (samplesPerRadian || 30)));
+    let path = '';
+    let penDown = false;
+    for (let i = 0; i <= total; i++){
+      const theta = thetaStart + (thetaEnd - thetaStart) * (i / total);
+      let y;
+      if (fn === 'sin') y = Math.sin(theta);
+      else if (fn === 'cos') y = Math.cos(theta);
+      else y = Math.tan(theta);
+
+      const px = xZero + theta * SX;
+      const py = GYC - y * SY;
+
+      const plotTop = (fn === 'tan') ? GYC - 5.5 * SY : GYC - SY * 1.25;
+      const plotBot = (fn === 'tan') ? GYC + 5.5 * SY : GYC + SY * 1.25;
+
+      if (fn === 'tan' && (Math.abs(y) > 8 || py < plotTop || py > plotBot)){
+        penDown = false;
+        continue;
+      }
+
+      if (!penDown){
+        path += `M ${px.toFixed(2)} ${py.toFixed(2)} `;
+        penDown = true;
+      } else {
+        path += `L ${px.toFixed(2)} ${py.toFixed(2)} `;
+      }
+    }
+    return path;
+  }
+
+  function alignSlider(){
+    const containerW = combinedSvg.getBoundingClientRect().width;
+    const pxPerVB = containerW / SVG_VB_W;
+    const railLeft = GX0 * pxPerVB;
+    const railWidth = (GX1 - GX0) * pxPerVB;
+    sliderTrack.style.marginLeft = railLeft + 'px';
+    sliderTrack.style.width = railWidth + 'px';
+
+    const xZeroVB = GX0 + 2 * Math.PI * SX;
+    const ticks = [
+      { x: -2*Math.PI, t: '−2π' }, { x: -1.5*Math.PI, t: '−3π/2' },
+      { x: -Math.PI, t: '−π' }, { x: -Math.PI/2, t: '−π/2' },
+      { x: 0, t: '0' },
+      { x: Math.PI/2, t: 'π/2' }, { x: Math.PI, t: 'π' },
+      { x: 1.5*Math.PI, t: '3π/2' }, { x: 2*Math.PI, t: '2π' }
+    ];
+    let tickHtml = '';
+    for (const t of ticks){
+      const vbX = xZeroVB + t.x * SX;
+      const inRailVB = vbX - GX0;
+      const inRailPx = inRailVB * pxPerVB;
+      tickHtml += `<span style="position:absolute; left:${inRailPx}px; transform:translateX(-50%); top:0;">${t.t}</span>`;
+    }
+    sliderTickRow.innerHTML = tickHtml;
+  }
+
+  function update(){
+    const step = parseInt(slider.value, 10);
+    const theta = step * Math.PI / 24;
+
+    const cx = Math.cos(theta);
+    const sy = Math.sin(theta);
+
+    const px = CX + R * cx;
+    const py = CY - R * sy;
+
+    point.setAttribute('cx', px);
+    point.setAttribute('cy', py);
+    radius.setAttribute('x2', px);
+    radius.setAttribute('y2', py);
+
+    pLabel.setAttribute('x', px + (cx >= 0 ? 8 : -16));
+    pLabel.setAttribute('y', py + (sy >= 0 ? -8 : 14));
+
+    angleArc.setAttribute('d', arcPath(20, theta));
+
+    cosSeg.setAttribute('opacity', '0.25');
+    sinSeg.setAttribute('opacity', '0.25');
+    cosSeg.setAttribute('stroke-width', '2.5');
+    sinSeg.setAttribute('stroke-width', '2.5');
+    tanLine.setAttribute('opacity', '0');
+    tanRay.setAttribute('opacity', '0');
+    tanSeg.setAttribute('opacity', '0');
+    tanDot.setAttribute('opacity', '0');
+
+    cosSeg.setAttribute('x1', CX);
+    cosSeg.setAttribute('y1', CY);
+    cosSeg.setAttribute('x2', px);
+    cosSeg.setAttribute('y2', CY);
+    sinSeg.setAttribute('x1', px);
+    sinSeg.setAttribute('y1', CY);
+    sinSeg.setAttribute('x2', px);
+    sinSeg.setAttribute('y2', py);
+
+    const xZero = GX0 + 2 * Math.PI * SX;
+    let val;
+    let valuePx;
+    let pointVisible = true;
+    let tanSegEndY = null;   // the y-position (svg px) of the segment's tip on the tangent line at x=1
+
+    if (currentFn === 'sin'){
+      val = sy;
+      sinSeg.setAttribute('opacity', '1');
+      sinSeg.setAttribute('stroke-width', '3');
+      valuePx = GYC - val * SY_SC;
+    } else if (currentFn === 'cos'){
+      val = cx;
+      cosSeg.setAttribute('opacity', '1');
+      cosSeg.setAttribute('stroke-width', '3');
+      valuePx = GYC - val * SY_SC;
+    } else {
+      // TAN: show the full diameter line through origin and P, extended both ways until it hits x = CX + R.
+      val = Math.tan(theta);
+      const cosTheta = Math.cos(theta);
+
+      if (Math.abs(cosTheta) > 0.03){
+        tanLine.setAttribute('opacity', '0.55');
+
+        // Find the two endpoints of the line through origin in direction (cosTheta, sinTheta),
+        // clipped to the bounding box of the circle area: x in [50, 210], y in [TAN_LINE_TOP, TAN_LINE_BOT].
+        // We want the line to extend to x = CX + R (i.e. x = 210) in both directions when possible.
+        //
+        // Parametrise: (x, y) = (CX + t*cosTheta, CY - t*sinTheta).
+        // We want to draw from t = -tMax to t = +tMax such that endpoints lie within the bounding box.
+        //
+        // Solve t for x = CX + R: t1 = R / cosTheta
+        //                x = CX - R + something  →  the OTHER end: t = -(R + something) / cosTheta
+        // Simpler approach: find t values where the line crosses x = 50 (left edge), x = 210 (right edge),
+        // y = TAN_LINE_TOP (top), y = TAN_LINE_BOT (bottom). Pick the smallest |t| crossings on each side.
+        const sinTheta = sy;
+        function tForX(targetX){ return (targetX - CX) / cosTheta; }
+        function tForY(targetY){
+          if (Math.abs(sinTheta) < 1e-9) return null;
+          // SVG y inverted: y_svg = CY - t*sinTheta → t = (CY - y_svg) / sinTheta
+          return (CY - targetY) / sinTheta;
+        }
+        // Candidate t values (with strict signs for direction): positive t is towards P side.
+        const cands = [];
+        cands.push({ t: tForX(CX + R) });   // right edge (x = 210)
+        cands.push({ t: tForX(CX - R) });   // left edge (x = 50)
+        const tTop = tForY(TAN_LINE_TOP);
+        const tBot = tForY(TAN_LINE_BOT);
+        if (tTop !== null) cands.push({ t: tTop });
+        if (tBot !== null) cands.push({ t: tBot });
+
+        // Separate into positive and negative t's, take the smallest |t| from each side
+        let tPos = Infinity, tNeg = -Infinity;
+        for (const c of cands){
+          if (c.t > 0 && c.t < tPos) tPos = c.t;
+          if (c.t < 0 && c.t > tNeg) tNeg = c.t;
+        }
+        // If only one side has a valid clip, fall back.
+        if (!isFinite(tPos)) tPos = R / Math.abs(cosTheta);
+        if (!isFinite(tNeg)) tNeg = -R / Math.abs(cosTheta);
+
+        const endPosX = CX + tPos * cosTheta;
+        const endPosY = CY - tPos * sinTheta;
+        const endNegX = CX + tNeg * cosTheta;
+        const endNegY = CY - tNeg * sinTheta;
+
+        tanRay.setAttribute('x1', endNegX);
+        tanRay.setAttribute('y1', endNegY);
+        tanRay.setAttribute('x2', endPosX);
+        tanRay.setAttribute('y2', endPosY);
+        tanRay.setAttribute('opacity', '0.65');
+
+        // Tangent segment from (CX + R, CY) to (CX + R, CY - R*tan θ)
+        // For ALL quadrants this is geometrically the height where the LINE THROUGH P (not the ray)
+        // meets the vertical tangent line at x = 1.
+        const tanVal = Math.tan(theta);
+        const idealSegEndY = CY - R * tanVal;
+        const clampedY = Math.max(TAN_LINE_TOP, Math.min(TAN_LINE_BOT, idealSegEndY));
+        tanSeg.setAttribute('x1', CX + R);
+        tanSeg.setAttribute('y1', CY);
+        tanSeg.setAttribute('x2', CX + R);
+        tanSeg.setAttribute('y2', clampedY);
+        tanSeg.setAttribute('opacity', '1');
+        tanSeg.setAttribute('stroke-width', '3');
+
+        // Marker dot showing where the line through P actually intersects x = 1 line
+        tanDot.setAttribute('cx', CX + R);
+        tanDot.setAttribute('cy', clampedY);
+        tanDot.setAttribute('opacity', '1');
+
+        tanSegEndY = clampedY;
+      }
+
+      valuePx = GYC - val * SY_TAN;
+      if (Math.abs(val) > 8) pointVisible = false;
+      const plotTop = GYC - 5.5 * SY_TAN;
+      const plotBot = GYC + 5.5 * SY_TAN;
+      if (valuePx < plotTop || valuePx > plotBot) pointVisible = false;
+    }
+
+    const graphX = xZero + theta * SX;
+
+    const tracedPath = buildPath(currentFn, -2*Math.PI, theta, 30);
+    graphCurve.setAttribute('d', tracedPath);
+
+    if (ghostToggle.checked){
+      const ghostPath = buildPath(currentFn, -2*Math.PI, 2*Math.PI, 30);
+      ghostCurve.setAttribute('d', ghostPath);
+      ghostCurve.setAttribute('opacity', '0.55');
+    } else {
+      ghostCurve.setAttribute('d', '');
+    }
+
+    const plotTopForLines = (currentFn === 'tan') ? GYC - 5.5 * SY_TAN : GYC - SY_SC * 1.25;
+    const plotBotForLines = (currentFn === 'tan') ? GYC + 5.5 * SY_TAN : GYC + SY_SC * 1.25;
+
+    if (pointVisible){
+      graphPoint.setAttribute('cx', graphX);
+      graphPoint.setAttribute('cy', valuePx);
+      graphPoint.setAttribute('display', '');
+
+      thetaLine.setAttribute('x1', graphX);
+      thetaLine.setAttribute('y1', plotTopForLines);
+      thetaLine.setAttribute('x2', graphX);
+      thetaLine.setAttribute('y2', plotBotForLines);
+
+      if (currentFn === 'sin'){
+        unrollLine.setAttribute('x1', px);
+        unrollLine.setAttribute('y1', py);
+        unrollLine.setAttribute('x2', graphX);
+        unrollLine.setAttribute('y2', valuePx);
+        unrollLine.setAttribute('opacity', '0.7');
+      } else if (currentFn === 'cos'){
+        unrollLine.setAttribute('x1', px);
+        unrollLine.setAttribute('y1', CY);
+        unrollLine.setAttribute('x2', graphX);
+        unrollLine.setAttribute('y2', valuePx);
+        unrollLine.setAttribute('opacity', '0.7');
+      } else {
+        if (tanSegEndY !== null){
+          unrollLine.setAttribute('x1', CX + R);
+          unrollLine.setAttribute('y1', tanSegEndY);
+          unrollLine.setAttribute('x2', graphX);
+          unrollLine.setAttribute('y2', valuePx);
+          unrollLine.setAttribute('opacity', '0.5');
+        } else {
+          unrollLine.setAttribute('opacity', '0');
+        }
+      }
+    } else {
+      graphPoint.setAttribute('display', 'none');
+      unrollLine.setAttribute('opacity', '0');
+      thetaLine.setAttribute('x1', graphX);
+      thetaLine.setAttribute('y1', plotTopForLines);
+      thetaLine.setAttribute('x2', graphX);
+      thetaLine.setAttribute('y2', plotBotForLines);
+    }
+
+    angleLabel.innerHTML = angleHTML(step);
+    valueLabel.innerHTML = exactValue(step, currentFn);
+    fnNameDisplay.textContent = currentFn;
+  }
+
+  function setFunction(fn){
+    currentFn = fn;
+    document.querySelectorAll('.fn-tab').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-fn') === fn);
+    });
+    const colors = { sin: '#993C1D', cos: '#0F6E56', tan: '#534AB7' };
+    graphCurve.setAttribute('stroke', colors[fn]);
+    graphPoint.setAttribute('fill', colors[fn]);
+    buildAxes(fn);
+    update();
+  }
+
+  slider.addEventListener('input', update);
+  ghostToggle.addEventListener('change', update);
+  document.querySelectorAll('button[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      slider.value = btn.getAttribute('data-step');
+      update();
+    });
+  });
+  document.querySelectorAll('.fn-tab').forEach(btn => {
+    btn.addEventListener('click', () => setFunction(btn.getAttribute('data-fn')));
+  });
+
+  alignSlider();
+  window.addEventListener('resize', alignSlider);
+  if (typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(alignSlider).observe(combinedSvg);
+  }
+
+  setFunction('sin');
+})();
+</script>

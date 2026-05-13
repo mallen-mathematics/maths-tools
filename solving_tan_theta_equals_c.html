@@ -1,0 +1,401 @@
+<h2 class="sr-only">Interactive demonstration of solving tan theta equals a constant c, showing the line y equals c x through the origin cutting the unit circle at two diametrically opposite points, with solutions separated by pi rather than 2 pi.</h2>
+
+<style>
+  .uc-wrap { display: flex; gap: 1.5rem; align-items: flex-start; padding: 1rem 0; flex-wrap: wrap; }
+  .uc-svg-wrap { flex: 1 1 420px; max-width: 520px; min-width: 320px; }
+  .uc-svg-wrap svg { width: 100%; height: auto; display: block; }
+  .uc-panel { flex: 0 1 320px; min-width: 270px; display: flex; flex-direction: column; gap: 0.9rem; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; font-family: var(--font-serif); }
+  .frac .num { border-bottom: 1px solid currentColor; padding: 0 5px; }
+  .frac .den { padding: 2px 5px 0; }
+  .sign { font-family: var(--font-serif); margin-right: 3px; vertical-align: middle; }
+  .whole { font-family: var(--font-serif); vertical-align: middle; }
+  .eq-line { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-family: var(--font-serif); font-size: 15px; }
+  .uc-axis { stroke: #888780; }
+  .uc-tick { fill: #5F5E5A; }
+  .uc-circle { stroke: #2C2C2A; }
+  .uc-arrow { fill: #888780; }
+  .sol-row { display: flex; align-items: center; gap: 6px; font-family: var(--font-serif); font-size: 14px; flex-wrap: wrap; }
+  .sol-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+</style>
+
+<div class="uc-wrap">
+
+  <div class="uc-svg-wrap">
+    <svg id="uc" viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>Unit circle with line through origin of gradient c</title>
+      <desc>Unit circle with line y = c x through the origin cutting the circle at two diametrically opposite points P and Q, the solutions of tan theta = c.</desc>
+
+      <line class="uc-axis" x1="20" y1="190" x2="360" y2="190" stroke-width="1"/>
+      <line class="uc-axis" x1="190" y1="20" x2="190" y2="360" stroke-width="1"/>
+
+      <polygon class="uc-arrow" points="360,190 354,187 354,193"/>
+      <polygon class="uc-arrow" points="190,20 187,26 193,26"/>
+      <polygon class="uc-arrow" points="20,190 26,187 26,193"/>
+      <polygon class="uc-arrow" points="190,360 187,354 193,354"/>
+
+      <text class="uc-tick" x="355" y="206" font-size="12" font-style="italic">x</text>
+      <text class="uc-tick" x="198" y="26" font-size="12" font-style="italic">y</text>
+
+      <text class="uc-tick" x="285" y="206" font-size="11">1</text>
+      <text class="uc-tick" x="89" y="206" font-size="11">−1</text>
+      <text class="uc-tick" x="196" y="98" font-size="11">1</text>
+      <text class="uc-tick" x="196" y="293" font-size="11">−1</text>
+
+      <line class="uc-axis" x1="290" y1="187" x2="290" y2="193" stroke-width="1"/>
+      <line class="uc-axis" x1="90" y1="187" x2="90" y2="193" stroke-width="1"/>
+      <line class="uc-axis" x1="187" y1="90" x2="193" y2="90" stroke-width="1"/>
+      <line class="uc-axis" x1="187" y1="290" x2="193" y2="290" stroke-width="1"/>
+
+      <circle class="uc-circle" cx="190" cy="190" r="100" fill="none" stroke-width="1.75"/>
+
+      <!-- Line through origin: y = c x -->
+      <line id="gline" x1="20" y1="190" x2="360" y2="190" stroke="#7F77DD" stroke-width="2"/>
+      <text id="glineLabel" x="20" y="184" font-size="12" fill="#534AB7" font-weight="500">y = cx</text>
+
+      <!-- Tangent visualisation: a vertical "tan axis" at x = 1, where y-coordinate = tan theta -->
+      <line id="tanAxis" x1="290" y1="60" x2="290" y2="320" stroke="#0F6E56" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+      <text id="tanAxisLabel" x="294" y="64" font-size="10" fill="#0F6E56" opacity="0.85">tan axis</text>
+
+      <!-- Tan value point on the tangent axis at x=1 -->
+      <circle id="tanPoint" cx="290" cy="190" r="4" fill="#0F6E56"/>
+      <text id="tanPointLabel" x="296" y="194" font-size="11" fill="#0F6E56" font-weight="500">c</text>
+
+      <!-- Angle arcs at origin -->
+      <path id="arcP" d="" fill="#7F77DD" fill-opacity="0.22" stroke="#534AB7" stroke-width="1"/>
+      <path id="arcQ" d="" fill="#F0997B" fill-opacity="0.22" stroke="#D85A30" stroke-width="1"/>
+
+      <!-- Radii to the two diametric solutions -->
+      <line id="radP" x1="190" y1="190" x2="290" y2="190" stroke="#534AB7" stroke-width="1.75"/>
+      <line id="radQ" x1="190" y1="190" x2="90"  y2="190" stroke="#D85A30" stroke-width="1.75"/>
+
+      <!-- Solution points (diametrically opposite) -->
+      <circle id="pointP" cx="290" cy="190" r="5.5" fill="#534AB7"/>
+      <circle id="pointQ" cx="90"  cy="190" r="5.5" fill="#D85A30"/>
+
+      <text id="pLabel" x="298" y="186" font-size="13" font-weight="500" fill="#534AB7">θ₁</text>
+      <text id="qLabel" x="82"  y="186" font-size="13" font-weight="500" fill="#D85A30" text-anchor="end">θ₂</text>
+
+      <!-- Message for undefined cases -->
+      <text id="undefMsg" x="190" y="350" font-size="13" fill="#993C1D" text-anchor="middle" font-weight="500" style="display:none;">tan undefined here</text>
+    </svg>
+  </div>
+
+  <div class="uc-panel">
+
+    <div>
+      <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-height: 32px; font-size: 16px; font-family: var(--font-serif);">
+        <span style="font-style: italic;">c</span>
+        <span>=</span>
+        <span id="cLabel" style="font-weight: 500;">1</span>
+      </div>
+      <input type="range" id="cSlider" min="0" max="14" value="6" step="1" style="width: 100%;"/>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px;">
+        <span>−∞</span><span>0</span><span>+∞</span>
+      </div>
+      <div style="font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px;">
+        Slider snaps through nice tan values. Tan ranges over all reals.
+      </div>
+    </div>
+
+    <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.7rem 0.85rem;">
+      <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px;">Equation</div>
+      <div class="eq-line" style="font-size: 17px;">
+        <span style="font-family: var(--font-serif);">tan θ =</span>
+        <span id="rhsValue" style="font-weight: 500; display: inline-flex; align-items: center;">1</span>
+      </div>
+    </div>
+
+    <div id="solutionsBox" style="border: 0.5px solid #B4B2A9; border-radius: var(--border-radius-md); padding: 0.7rem 0.85rem;">
+      <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px;">Solutions in [0, 2π)</div>
+      <div id="baseSolutions" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      <div style="border-top: 0.5px solid #D3D1C7; margin: 10px 0 8px;"></div>
+      <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px;">General solution</div>
+      <div id="generalSolution" style="font-family: var(--font-serif); font-size: 14px; line-height: 1.6;"></div>
+    </div>
+
+    <div>
+      <label style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+        <input type="checkbox" id="showAllToggle" style="margin: 0; width: auto;"/>
+        Show all solutions in [−2π, 2π]
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const slider = document.getElementById('cSlider');
+  const cLabel = document.getElementById('cLabel');
+  const rhsValue = document.getElementById('rhsValue');
+  const baseSolutions = document.getElementById('baseSolutions');
+  const generalSolution = document.getElementById('generalSolution');
+  const showAllToggle = document.getElementById('showAllToggle');
+
+  const gline = document.getElementById('gline');
+  const glineLabel = document.getElementById('glineLabel');
+  const tanPoint = document.getElementById('tanPoint');
+  const tanPointLabel = document.getElementById('tanPointLabel');
+  const pointP = document.getElementById('pointP');
+  const pointQ = document.getElementById('pointQ');
+  const pLabel = document.getElementById('pLabel');
+  const qLabel = document.getElementById('qLabel');
+  const radP = document.getElementById('radP');
+  const radQ = document.getElementById('radQ');
+  const arcP = document.getElementById('arcP');
+  const arcQ = document.getElementById('arcQ');
+  const undefMsg = document.getElementById('undefMsg');
+
+  const svg = document.getElementById('uc');
+
+  const CX = 190, CY = 190, R = 100;
+
+  // Slider index 0..14 maps to tan values that produce nice angles:
+  // Tan at: -π/3 (-√3), -π/4 (-1), -π/6 (-1/√3 = -√3/3), 0, π/6 (√3/3), π/4 (1), π/3 (√3)
+  // Plus we include "in-between" decimal values for smoothness.
+  // Layout (index : c value, descriptive):
+  //   0: -√3,  1: -1.5,  2: -1,  3: -√3/3, 4: -0.4, 5: -0 (just 0),
+  //   6: 0,  7: √3/3,  8: 0.7,  9: 1,  10: 1.5,  11: √3,  12: 2.5, 13: 4, 14: 10
+  // Simpler: just map index to a curated array.
+  const cValues = [
+    -Math.sqrt(3),    // 0  : -√3
+    -1.5,             // 1
+    -1,               // 2  : -1
+    -Math.sqrt(3)/3,  // 3  : -√3/3
+    -0.4,             // 4
+     0,               // 5  : 0
+     0,               // 6  : 0 (centre)
+     Math.sqrt(3)/3,  // 7  : √3/3
+     0.7,             // 8
+     1,               // 9  : 1
+     1.5,             // 10
+     Math.sqrt(3),    // 11 : √3
+     2.5,             // 12
+     4,               // 13
+     10               // 14 : very large
+  ];
+
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){[a,b]=[b,a%b];} return a||1; }
+
+  function fractionHTML(num, den, opts){
+    opts = opts || {};
+    const numIsSurd = !!opts.numSurd;
+    const sign = num < 0 ? '−' : '';
+    const a = Math.abs(num);
+
+    if (den === 1){
+      if (numIsSurd){
+        const body = (a === 1) ? '√' + opts.surdN : a + '√' + opts.surdN;
+        return '<span class="whole">' + sign + body + '</span>';
+      }
+      if (a === 0) return '<span class="whole">0</span>';
+      const body = (opts.appendPi) ? ((a === 1) ? 'π' : a + 'π') : a;
+      return '<span class="whole">' + sign + body + '</span>';
+    }
+
+    let numText;
+    if (numIsSurd){
+      numText = (a === 1) ? ('√' + opts.surdN) : (a + '√' + opts.surdN);
+    } else if (opts.appendPi){
+      numText = (a === 1) ? 'π' : (a + 'π');
+    } else {
+      numText = a;
+    }
+
+    return '<span class="sign">' + sign + '</span>'
+         + '<span class="frac"><span class="num">' + numText + '</span>'
+         + '<span class="den">' + den + '</span></span>';
+  }
+
+  function angleHTML(stepOver12){
+    if (stepOver12 === 0) return '<span class="whole">0</span>';
+    let num = stepOver12, den = 12;
+    const g = gcd(num, den);
+    num = num/g; den = den/g;
+    return fractionHTML(num, den, { appendPi: true });
+  }
+
+  // Pretty-print c (the tan value)
+  function cHTML(c){
+    if (Math.abs(c) < 1e-10) return '<span class="whole">0</span>';
+    if (Math.abs(c - 1) < 1e-10) return '<span class="whole">1</span>';
+    if (Math.abs(c + 1) < 1e-10) return '<span class="whole">−1</span>';
+    if (Math.abs(c - Math.sqrt(3)) < 1e-3) return '<span class="whole">√3</span>';
+    if (Math.abs(c + Math.sqrt(3)) < 1e-3) return '<span class="whole">−√3</span>';
+    if (Math.abs(c - Math.sqrt(3)/3) < 1e-3) return fractionHTML(1, 3, { numSurd:true, surdN:3 });
+    if (Math.abs(c + Math.sqrt(3)/3) < 1e-3) return fractionHTML(-1, 3, { numSurd:true, surdN:3 });
+    return '<span class="whole">' + c.toFixed(3) + '</span>';
+  }
+
+  // For tan θ = c, principal solution in (-π/2, π/2) is arctan(c); second solution in [0, 2π) is principal + π.
+  // For nice c values, return exact step-over-12 angles in [0, 2π).
+  // Mapping: tan(θ) = c at θ and θ + π. We give both in [0, 2π).
+  // Steps in units of π/12.
+  function principalSolutions(c){
+    const nice = [
+      { c:  0,             s1: 0,  s2: 12 },         // 0, π
+      { c:  Math.sqrt(3)/3,s1: 2,  s2: 14 },         // π/6, 7π/6
+      { c:  1,             s1: 3,  s2: 15 },         // π/4, 5π/4
+      { c:  Math.sqrt(3),  s1: 4,  s2: 16 },         // π/3, 4π/3
+      { c: -Math.sqrt(3)/3,s1: 22, s2: 10 },         // 11π/6, 5π/6
+      { c: -1,             s1: 21, s2: 9  },         // 7π/4, 3π/4
+      { c: -Math.sqrt(3),  s1: 20, s2: 8  }          // 5π/3, 2π/3
+    ];
+
+    for (const entry of nice){
+      if (Math.abs(c - entry.c) < 1e-3){
+        return { exact: true, sol1Step: entry.s1, sol2Step: entry.s2 };
+      }
+    }
+    // Decimal fallback: arctan gives principal value in (-π/2, π/2)
+    const a = Math.atan(c);
+    // Choose smaller of the two as θ₁ (the one in [0, 2π) with smaller value)
+    const t1raw = a;
+    const t2raw = a + Math.PI;
+    // Bring both into [0, 2π)
+    const norm = x => (x % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+    let t1 = norm(t1raw), t2 = norm(t2raw);
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    return { exact: false, sol1Rad: t1, sol2Rad: t2 };
+  }
+
+  function angleFromStepOrRad(sol, which){
+    if (sol.exact){
+      const s = which === 1 ? sol.sol1Step : sol.sol2Step;
+      return { html: angleHTML(s), rad: s * Math.PI / 12 };
+    }
+    const r = which === 1 ? sol.sol1Rad : sol.sol2Rad;
+    return { html: '<span class="whole">' + r.toFixed(3) + '</span>', rad: r };
+  }
+
+  function arcPath(rad, ang){
+    if (Math.abs(ang) < 1e-6) return '';
+    const ex = CX + rad * Math.cos(ang);
+    const ey = CY - rad * Math.sin(ang);
+    const large = Math.abs(ang) > Math.PI ? 1 : 0;
+    const sweep = ang >= 0 ? 0 : 1;
+    return `M ${CX} ${CY} L ${CX + rad} ${CY} A ${rad} ${rad} 0 ${large} ${sweep} ${ex} ${ey} Z`;
+  }
+
+  let extraMarkers = [];
+  function clearExtras(){
+    extraMarkers.forEach(el => el.remove());
+    extraMarkers = [];
+  }
+
+  function update(){
+    const n = parseInt(slider.value, 10);
+    const c = cValues[n];
+
+    cLabel.innerHTML = cHTML(c);
+    rhsValue.innerHTML = cHTML(c);
+
+    // Line y = c x: parametrise by x ∈ [-1.7, 1.7] in unit coords. Clip to viewbox.
+    // We want it to extend across the picture: use the bounding box.
+    // For very large |c|, clip vertically; for small |c|, extend horizontally.
+    const halfW = 170;  // svg half-width available
+    const halfH = 170;
+    let dx, dy;
+    if (Math.abs(c) <= halfH / halfW){
+      dx = halfW;
+      dy = c * halfW;
+    } else {
+      dy = halfH * Math.sign(c) || halfH;
+      dx = halfH / Math.abs(c);
+    }
+    gline.setAttribute('x1', CX - dx);
+    gline.setAttribute('y1', CY + dy);   // svg y inverted
+    gline.setAttribute('x2', CX + dx);
+    gline.setAttribute('y2', CY - dy);
+
+    // Position label near the line at the right end, offset perpendicular
+    glineLabel.setAttribute('x', CX + dx - 50);
+    glineLabel.setAttribute('y', CY - dy + (c >= 0 ? -6 : 16));
+
+    // Tan-axis point at x = R (i.e. at the tangent line x = 1), height = R * c (svg inverted)
+    // But clip if too far off; just place it within the tangent strip
+    const tanY = CY - R * c;
+    // Always show the dot (even if off-image at extreme c), but clamp visually
+    const clampedTanY = Math.max(40, Math.min(340, tanY));
+    tanPoint.setAttribute('cy', clampedTanY);
+    tanPointLabel.setAttribute('y', clampedTanY + 4);
+
+    const sol = principalSolutions(c);
+
+    clearExtras();
+    undefMsg.style.display = 'none';
+
+    const sA = angleFromStepOrRad(sol, 1);
+    const sB = angleFromStepOrRad(sol, 2);
+    const tA = sA.rad, tB = sB.rad;
+
+    const pxA = CX + R * Math.cos(tA), pyA = CY - R * Math.sin(tA);
+    const pxB = CX + R * Math.cos(tB), pyB = CY - R * Math.sin(tB);
+
+    pointP.setAttribute('cx', pxA);
+    pointP.setAttribute('cy', pyA);
+    pointQ.setAttribute('cx', pxB);
+    pointQ.setAttribute('cy', pyB);
+
+    radP.setAttribute('x2', pxA);
+    radP.setAttribute('y2', pyA);
+    radQ.setAttribute('x2', pxB);
+    radQ.setAttribute('y2', pyB);
+
+    arcP.setAttribute('d', arcPath(26, tA));
+    arcQ.setAttribute('d', arcPath(40, tB));
+
+    pLabel.setAttribute('x', pxA + (Math.cos(tA) >= 0 ? 9 : -22));
+    pLabel.setAttribute('y', pyA + (Math.sin(tA) >= 0 ? -8 : 16));
+    qLabel.setAttribute('x', pxB + (Math.cos(tB) >= 0 ? 9 : -22));
+    qLabel.setAttribute('y', pyB + (Math.sin(tB) >= 0 ? -8 : 16));
+    qLabel.setAttribute('text-anchor', Math.cos(tB) >= 0 ? 'start' : 'end');
+    pLabel.setAttribute('text-anchor', Math.cos(tA) >= 0 ? 'start' : 'end');
+
+    // Solutions text
+    const solHTML = `<div class="sol-row"><span class="sol-dot" style="background:#534AB7"></span>
+                     <span style="font-style:italic;">θ</span><sub>1</sub> = ${sA.html}</div>
+                     <div class="sol-row"><span class="sol-dot" style="background:#D85A30"></span>
+                     <span style="font-style:italic;">θ</span><sub>2</sub> = ${sB.html}
+                     <span style="color: var(--color-text-tertiary); font-size: 12px;">= <span style="font-style:italic;">θ</span><sub>1</sub> + π</span></div>`;
+    baseSolutions.innerHTML = solHTML;
+
+    // General solution: just θ = θ₁ + nπ (period π)
+    const genHTML = `<span style="font-style:italic;">θ</span> = ${sA.html} + <span style="font-style:italic;">n</span>π`
+                  + `<div style="font-size:12px; color: var(--color-text-tertiary); margin-top: 4px;">where <span style="font-style:italic;">n</span> ∈ ℤ &nbsp;&nbsp; <span style="color: #534AB7;">(period π, not 2π)</span></div>`;
+    generalSolution.innerHTML = genHTML;
+
+    // Extras
+    if (showAllToggle.checked){
+      const extras = [];
+      for (const baseT of [tA, tB]){
+        for (const off of [-2*Math.PI, 2*Math.PI]){
+          const t = baseT + off;
+          if (t >= -2*Math.PI - 1e-9 && t <= 2*Math.PI + 1e-9){
+            extras.push(t);
+          }
+        }
+      }
+      for (const t of extras){
+        const ex = CX + R * Math.cos(t);
+        const ey = CY - R * Math.sin(t);
+        const cir = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        cir.setAttribute('cx', ex);
+        cir.setAttribute('cy', ey);
+        cir.setAttribute('r', 4);
+        cir.setAttribute('fill', 'none');
+        cir.setAttribute('stroke', '#888780');
+        cir.setAttribute('stroke-width', '1.5');
+        cir.setAttribute('stroke-dasharray', '2 2');
+        svg.appendChild(cir);
+        extraMarkers.push(cir);
+      }
+    }
+  }
+
+  slider.addEventListener('input', update);
+  showAllToggle.addEventListener('change', update);
+
+  update();
+})();
+</script>
